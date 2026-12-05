@@ -1,7 +1,9 @@
-﻿namespace Painter;
+﻿using Painter.TUI;
+
+namespace Painter;
 
 class Program {
     static void Main(string[] args) {
-        Console.WriteLine("Hello, World!");
+        new PainterApp();
     }
 }
