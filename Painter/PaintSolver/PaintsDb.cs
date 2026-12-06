@@ -4,7 +4,7 @@ namespace Painter.PaintSolver;
 
 
 public static class PaintsDb {
-    private static readonly string PaintsFilePath = "paints.json";
+    private static readonly string PaintsFilePath = "/home/parkerk/Documents/paints.json";
     
     public static Dictionary<string, int> Load() {
         Dictionary<string, int> o;

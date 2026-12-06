@@ -1,9 +1,14 @@
-﻿using Painter.TUI;
+﻿using System.Text.Json;
+using Painter.PaintSolver;
+using Painter.Persistance;
+using Painter.TUI;
 
 namespace Painter;
 
 class Program {
     static void Main(string[] args) {
-        new PainterApp();
+        Settings s = new Settings();
+        Color.Names = s.OwnedPaints.ToArray();
+        new PainterApp(s);
     }
 }

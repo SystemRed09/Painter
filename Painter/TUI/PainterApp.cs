@@ -1,3 +1,5 @@
+using Painter.PaintSolver;
+using Painter.Persistance;
 using Terminal.Gui.App;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
@@ -8,15 +10,25 @@ namespace Painter.TUI;
 public class PainterApp {
     private Window _window;
     private IApplication _app;
+    private Settings _settings;
+    
+    private Window _cur;
+    private Window _currentPanel {
+        get;
+        set {
+            _window.Remove(_cur);
+            _cur = value;
+            _window.Add(_cur);
+        }
+    }
 
     private void _initComponents() {
-        _window.Add( new ColorSolver() );
-        
+        _window.Add(_currentPanel);
         _window.Add( new Shortcut() {
             Action = exit,
             Key = Key.Q,
-            X = Pos.Absolute(0),
-            Y = Pos.Absolute(0)
+            X = Pos.AnchorEnd(0),
+            Y = Pos.AnchorEnd(0)
         } );
     }
 
@@ -24,11 +36,13 @@ public class PainterApp {
         _app.RequestStop();
     }
 
-    public PainterApp() {
+    public PainterApp(Settings settings) {
         _app = Application.Create();
         _app.Init();
         _window = new Window() { Title = "PainterTUI" };
+        _settings = settings;
+        _currentPanel = new PaintSelectorPanel(settings);
         _initComponents();
         _app.Run(_window);
     }
-}
+ }

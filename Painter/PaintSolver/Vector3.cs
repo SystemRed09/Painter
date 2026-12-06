@@ -22,9 +22,9 @@ public class Vector3 {
     );
 
     public static Vector3 FromHex(int hexCode) => new Vector3(
-        (hexCode >> 16) & 0xFF,
-        (hexCode >> 8) & 0xFF,
-        hexCode & 0xFF
+        (double)((hexCode >> 16) & 255),
+        (double)((hexCode >> 8) & 255),
+        (double)(hexCode & 255)
     );
 
     public static Vector3 FromWeighted(Vector3 a, Vector3 b, double weight) => new Vector3(
@@ -34,4 +34,8 @@ public class Vector3 {
     );
 
     public override string ToString() => $"Vector3 @ {X}, {Y}, {Z}";
+
+    public bool Equals(Vector3 other) {
+        return X ==  other.X && Y == other.Y && Z == other.Z;
+    }
 }

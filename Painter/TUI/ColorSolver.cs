@@ -1,14 +1,24 @@
 using System.Drawing;
+using Painter.PaintSolver;
+using Painter.Shared;
 using Terminal.Gui.App;
+using Terminal.Gui.Drawing;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
 using Color = Terminal.Gui.Drawing.Color;
 namespace Painter.TUI;
 
 public class ColorSolver : Window {
+    private RemoveColorSolverAtIndex removeWindow;
+    public int myIndex;
+    
     public ColorPicker Picker =  new ColorPicker();
     
     public ImageView ColorPreview = new ImageView();
+    
+    public ImageView OutColorPreview = new ImageView();
+    
+    public StoredColor StoredColor {get; private set;}
 
     public int ColorValue {
         get {
@@ -30,7 +40,20 @@ public class ColorSolver : Window {
     }
 
     private void _initComponents() {
-        Label targetLabel = new Label() { Text = "Target: ", Y = Pos.Absolute(0) };
+        Add(new Label() {Y = Pos.Absolute(0), X = Pos.Center(), 
+            Width = Dim.Absolute(9), Height = Dim.Absolute(2), Text = $"Solver {myIndex + 1}"});
+        
+        Button removeMe = new Button() {
+            Y = Pos.Absolute(0),
+            X = Pos.AnchorEnd(),
+            Width = Dim.Absolute(4),
+            Height = Dim.Absolute(2),
+            Text = "-"
+        };
+        removeMe.Accepted += (s, e) => { removeWindow(myIndex); };
+        Add(removeMe);
+        
+        Label targetLabel = new Label() { Text = "Target:", Y = Pos.Bottom(removeMe) };
         Add(targetLabel);
         
         Picker.Y = Pos.Bottom(targetLabel);
@@ -42,23 +65,102 @@ public class ColorSolver : Window {
         Line line1 = new Line() { Y = Pos.Bottom(Picker) };
         Add(line1);
         
-        ColorPreview.Y = Pos.Bottom(line1);
-        ColorPreview.Image = _generateColorPreview(Color.White);
-        ColorPreview.UseRasterGraphics = false;
-        ColorPreview.Height = new DimAbsolute(11);
-        ColorPreview.Width = new DimFill(0);
+        ColorPreview = new ImageView() {
+            Y = Pos.Bottom(line1),
+            Width = new DimFill(0),
+            Height = new  DimAbsolute(13),
+            Image = _generateColorPreview(Color.Black)
+        };
         Add(ColorPreview);
 
         Line line2 = new Line() { Y = Pos.Bottom(ColorPreview) };
         Add(line2);
+
+        Label stepLabel = new Label() { Text = "Number of Steps:", Y = Pos.Bottom(line2) };
+        Add(stepLabel);
         
-        RangeSelector stepSelector = new RangeSelector(1, 10, 3) { Y = Pos.Bottom(line2) };
+        RangeSelector stepSelector = new RangeSelector(1, 10, 3) {
+            Y = Pos.Bottom(stepLabel), 
+            X = Pos.Center(),
+            Margin = { Thickness = new Thickness(0, 0, 0, 1)}
+        };
         Add(stepSelector);
+        
+        Label subStepLabel = new Label() { Text = "Sub-Steps:", Y = Pos.Bottom(stepSelector) };
+        Add(subStepLabel);
+
+        RangeSelector subStepSelector = new RangeSelector(1, 10, 5) {
+            Y = Pos.Bottom(subStepLabel),
+            X = Pos.Center(),
+            Margin = { Thickness = new Thickness(0, 0, 0, 1) }
+        };
+        Add(subStepSelector);
+        
+        Label accuracyLabel = new Label() { Text = "Accuracy(%):", Y = Pos.Bottom(subStepSelector) };
+        Add(accuracyLabel);
+
+        RangeSelector accuracySelector = new RangeSelector(1, 10, 5) {
+            Y = Pos.Bottom(accuracyLabel),
+            X = Pos.Center(),
+            Margin = { Thickness = new Thickness(0, 0, 0, 1) }
+        };
+        Add(accuracySelector);
+
+        Button solveButton = new Button() {
+            Y = Pos.Bottom(accuracySelector),
+            X = Pos.Center(),
+            Width = new DimFill(0),
+            Text = "Solve"
+        };
+
+        StepsDescriber description = new StepsDescriber() {
+            Width = Dim.Fill(0),
+            Height = Dim.Absolute(5),
+        };
+        solveButton.Accepted += (s, e) => {
+            (List<Step>, Vector3) pkg = new Solver() {
+                Target = Vector3.FromHex(ColorValue),
+                Steps = stepSelector.Value,
+                SubSteps = subStepSelector.Value,
+                Accuracy = (double)accuracySelector.Value / 100
+            }.Solve();
+
+            StoredColor = new StoredColor() {
+                Target = Vector3.FromHex(ColorValue),
+                Steps = stepSelector.Value,
+                SubSteps = subStepSelector.Value,
+                Accuracy = (double)accuracySelector.Value / 100
+            };
+                
+            description.Update(pkg.Item1);
+            if (pkg.Item2 is null) { return; }
+
+            OutColorPreview.Image =
+                _generateColorPreview(new Color((int)pkg.Item2!.X, (int)pkg.Item2.Y, (int)pkg.Item2.Z));
+        };
+        Add(solveButton);
+        
+        Line line3 = new Line() { Y = Pos.Bottom(solveButton) };
+        Add(line3);
+        
+        Label stepsLabel = new Label() {Y = Pos.Bottom(line3), Text="Steps:" };
+        Add(stepsLabel);
+        
+        description.Y = Pos.Bottom(stepsLabel);
+        Add(description);
+
+        OutColorPreview.Width = Dim.Fill(0);
+        OutColorPreview.Height = Dim.Absolute(13);
+        OutColorPreview.Y = Pos.AnchorEnd();
+        OutColorPreview.Image = _generateColorPreview(Color.None);
+        Add(OutColorPreview);
     }
 
-    public ColorSolver(): base() {
+    public ColorSolver(RemoveColorSolverAtIndex rm, int ind): base() {
+        removeWindow = rm;
+        myIndex = ind;
         _initComponents();
         X = Pos.Absolute(0);
-        Width = Dim.Absolute(25);
+        Width = Dim.Absolute(30);
     }
 }
