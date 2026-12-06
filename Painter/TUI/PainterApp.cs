@@ -33,6 +33,9 @@ public class PainterApp {
     }
 
     private void exit() {
+        if (_currentPanel is SolverPanel solverPanel) {
+            solverPanel.Save();
+        }
         _app.RequestStop();
     }
 
@@ -41,7 +44,7 @@ public class PainterApp {
         _app.Init();
         _window = new Window() { Title = "PainterTUI" };
         _settings = settings;
-        _currentPanel = new PaintSelectorPanel(settings);
+        _currentPanel = new SolverPanel();
         _initComponents();
         _app.Run(_window);
     }

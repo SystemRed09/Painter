@@ -34,7 +34,7 @@ public class SolverPanel : Window {
             _solvers[i].myIndex = i;
         }
         
-        PreviousSession.Save(_getStoredColors());
+        Save();
     }
 
     private void AddWindow() {
@@ -44,10 +44,21 @@ public class SolverPanel : Window {
         _solvers.Add(s);
         Add(s);
         
-        PreviousSession.Save(_getStoredColors());
+        Save();
     }
 
     public SolverPanel() : base() {
+        _solvers = new();
+        if (!(PreviousSession.SessionColorOptions is null) && 
+            PreviousSession.SessionColorOptions.Count > 0) {
+            foreach (StoredColor c in PreviousSession.SessionColorOptions) {
+                ColorSolver cs = new ColorSolver(RemoveWindow, _solvers.Count);
+                cs.SetParams(c);
+                cs.SolvePanel();
+                _solvers.Add(cs);
+                Add(cs);
+            }
+        }
         Border.LineStyle = LineStyle.None;
         _initComponents();
     }
@@ -59,4 +70,6 @@ public class SolverPanel : Window {
         }
         return sto;
     }
+    
+    public void Save() => PreviousSession.Save(_getStoredColors());
 }
