@@ -33,8 +33,8 @@ public class PainterApp {
     }
 
     private void exit() {
-        if (_currentPanel is SolverPanel solverPanel) {
-            solverPanel.Save();
+        if (_currentPanel is SolverPanel s) {
+            s.Save();
         }
         _app.RequestStop();
     }

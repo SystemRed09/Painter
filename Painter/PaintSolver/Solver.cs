@@ -25,8 +25,10 @@ public class Solver {
         Vector3 loc = Color.ToVector(steps[0].Name);
         
         for (int i = 1; i < Steps; i++) {
-            steps.Add(_stepNext(loc, out end));
+            Step s = _stepNext(loc, out end);
             if (end.DistanceTo(Target) < Accuracy * 256d) { return (steps, end); }
+            if (loc.DistanceTo(Target) < end.DistanceTo(Target)) { return (steps, end); }
+            steps.Add(s);
             loc = end;
         }
         

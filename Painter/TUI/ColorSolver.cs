@@ -10,8 +10,16 @@ namespace Painter.TUI;
 
 public class ColorSolver : Window {
     private RemoveColorSolverAtIndex removeWindow;
-    public int myIndex;
-    
+    private int _myIndex;
+    public int myIndex {
+        get => _myIndex;
+        set {
+            _myIndex = value;
+            if (_title == null) { return; }
+            _title.Text = $"Solver {_myIndex + 1}";
+        }
+    }
+
     public ColorPicker Picker =  new ColorPicker();
     
     public ImageView ColorPreview = new ImageView();
@@ -21,6 +29,7 @@ public class ColorSolver : Window {
     private RangeSelector _subStepSelector;
     private RangeSelector _accuracySelector;
     private StepsDescriber _description;
+    private Label? _title;
     
     public StoredColor StoredColor {get; private set;}
 
@@ -44,8 +53,11 @@ public class ColorSolver : Window {
     }
 
     private void _initComponents() {
-        Add(new Label() {Y = Pos.Absolute(0), X = Pos.Center(), 
-            Width = Dim.Absolute(9), Height = Dim.Absolute(2), Text = $"Solver {myIndex + 1}"});
+        _title = new Label() {
+            Y = Pos.Absolute(0), X = Pos.Center(),
+            Width = Dim.Absolute(9), Height = Dim.Absolute(2), Text = $"Solver {myIndex + 1}"
+        };
+        Add(_title!);
         
         Button removeMe = new Button() {
             Y = Pos.Absolute(0),
@@ -129,15 +141,16 @@ public class ColorSolver : Window {
         Line line3 = new Line() { Y = Pos.Bottom(solveButton) };
         Add(line3);
         
-        Label stepsLabel = new Label() {Y = Pos.Bottom(line3), Text="Steps:" };
+        Label stepsLabel = new Label() {Y = Pos.Bottom(line3), X = Pos.Absolute(3), Text="Steps:" };
         Add(stepsLabel);
         
         _description.Y = Pos.Bottom(stepsLabel);
+        _description.X = Pos.Absolute(2);
         Add(_description);
 
-        OutColorPreview.Width = Dim.Fill(0);
-        OutColorPreview.Height = Dim.Absolute(13);
-        OutColorPreview.Y = Pos.AnchorEnd();
+        OutColorPreview.Width = Dim.Absolute(2);
+        OutColorPreview.Height = Dim.Fill();
+        OutColorPreview.Y = Pos.Bottom(line3);
         OutColorPreview.Image = _generateColorPreview(Color.None);
         Add(OutColorPreview);
     }

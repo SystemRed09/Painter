@@ -14,6 +14,28 @@ public class SolverPanel : Window {
         foreach (var solver in _solvers) {
             Add(solver); }
 
+        _addButton();
+    }
+    
+    public void RemoveWindow(int index) {
+        RemoveAll();
+        _solvers.RemoveAt(index);
+        if (_solvers.Count == 0) { _addButton(); return; }
+        for (int i = 0; i < _solvers.Count; i++) {
+            _solvers[i].myIndex = i;
+        }
+        _solvers[0].X = Pos.Absolute(0);
+        Add(_solvers[0]);
+        if (_solvers.Count > 1) {
+            for (int i = 1; i < _solvers.Count; i++) {
+                _solvers[i].X = Pos.Right(_solvers[i - 1]);
+                Add(_solvers[i]);
+            }
+        }
+        _addButton();
+    }
+
+    private void _addButton() {
         Button addSolverButton = new Button() {
             X = Pos.Percent(95),
             Y = Pos.Absolute(0),
@@ -26,16 +48,6 @@ public class SolverPanel : Window {
         };
         Add(addSolverButton);
     }
-    
-    public void RemoveWindow(int index) {
-        Remove(_solvers[index]);
-
-        for (int i = 0; i < _solvers.Count; i++) {
-            _solvers[i].myIndex = i;
-        }
-        
-        Save();
-    }
 
     private void AddWindow() {
         if (_solvers.Count > 4) { return; }
@@ -43,8 +55,6 @@ public class SolverPanel : Window {
         s.X = _solvers.Count > 0 ? Pos.Right(_solvers.Last()) : Pos.Absolute(0);
         _solvers.Add(s);
         Add(s);
-        
-        Save();
     }
 
     public SolverPanel() : base() {
