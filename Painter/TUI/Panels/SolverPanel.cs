@@ -6,10 +6,10 @@ using Terminal.Gui.Views;
 
 namespace Painter.TUI;
 
-public class SolverPanel : Window {
+public class SolverPanel : WindowWidget {
     private List<ColorSolver> _solvers;
     
-    private void _initComponents() {
+    protected override void _initComponents() {
         _solvers = new List<ColorSolver>();
         foreach (var solver in _solvers) {
             Add(solver); }
@@ -69,8 +69,6 @@ public class SolverPanel : Window {
                 Add(cs);
             }
         }
-        Border.LineStyle = LineStyle.None;
-        _initComponents();
     }
 
     private List<StoredColor> _getStoredColors() {

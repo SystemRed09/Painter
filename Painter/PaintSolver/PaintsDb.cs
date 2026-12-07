@@ -4,17 +4,16 @@ namespace Painter.PaintSolver;
 
 
 public static class PaintsDb {
-    private static readonly string PaintsFilePath = "/home/parkerk/Documents/paints.json";
+    public static string rl { private get; set; }
+    private static string PaintsFilePath => rl + "/paints.json";
     
     public static Dictionary<string, int> Load() {
-        Dictionary<string, int> o;
-        try {
-            using (StreamReader s = new StreamReader(PaintsFilePath)) {
-                o = JsonSerializer.Deserialize<Dictionary<string, int>>(s.ReadToEnd())!;
-            }
+        if (!File.Exists(PaintsFilePath)) {
+            Save(new Dictionary<string, int>());
         }
-        catch (FileNotFoundException) { return new Dictionary<string, int>(); }
-        return o;
+        using (StreamReader s = new StreamReader(PaintsFilePath)) {
+            return JsonSerializer.Deserialize<Dictionary<string, int>>(s.ReadToEnd())!;
+        }
     }
     
     public static void Save(Dictionary<string, int> paints) {

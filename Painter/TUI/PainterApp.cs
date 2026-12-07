@@ -44,7 +44,7 @@ public class PainterApp {
         _app.Init();
         _window = new Window() { Title = "PainterTUI" };
         _settings = settings;
-        _currentPanel = new SolverPanel();
+        _currentPanel = new PaintSelectorPanel(_settings);
         _initComponents();
         _app.Run(_window);
     }

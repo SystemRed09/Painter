@@ -7,15 +7,14 @@ using Color = Terminal.Gui.Drawing.Color;
 
 namespace Painter.TUI;
 
-public class StepsDescriber : Window {
+public class StepsDescriber : WindowWidget {
     ListView<string> stepsList = new ListView<string>();
 
     public StepsDescriber(List<Step>? steps) : base() {
-        Border.LineStyle = LineStyle.None;
         Update(steps);
     }
 
-    public StepsDescriber() : base() { Border.LineStyle = LineStyle.None; Update(null); }
+    public StepsDescriber() : base() { Border.LineStyle = LineStyle.None; }
 
     public void Update(List<Step>? steps) {
         RemoveAll();
@@ -42,4 +41,8 @@ public class StepsDescriber : Window {
     }
 
     public string DoStuff3() => "Saule is neat";
+
+    protected override void _initComponents() {
+        Update(null);
+    }
 }

@@ -5,17 +5,18 @@ using Painter.Shared;
 namespace Painter.Persistance;
 
 public static class PreviousSession {
-    private static readonly string SessionFilePath = "/home/parkerk/Documents/paintSession.json";
+    public static string rl { private get; set; }
+    private static string SessionFilePath => rl + "/paintSession.json";
     public static List<StoredColor>? SessionColorOptions { get; private set; }
 
     public static void Load() {
-        try {
-            using (StreamReader r = new StreamReader(SessionFilePath)) {
-                SessionColorOptions = JsonSerializer.Deserialize<List<StoredColor>>(r.Read(),
-                    new JsonSerializerOptions() { IncludeFields = true })!;
-            }
+        if (!File.Exists(SessionFilePath)) {
+            Save(new List<StoredColor>());
         }
-        catch (Exception e) { }
+        using (StreamReader r = new StreamReader(SessionFilePath)) {
+            SessionColorOptions = JsonSerializer.Deserialize<List<StoredColor>>(r.Read(),
+                new JsonSerializerOptions() { IncludeFields = true })!;
+        }
     }
 
     public static void Save(List<StoredColor> colors) {

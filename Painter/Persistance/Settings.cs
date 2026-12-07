@@ -3,11 +3,16 @@ using System.Text.Json;
 namespace Painter.Persistance;
 
 public class Settings {
-    private static readonly string SettingsFilePath = "/home/parkerk/Documents/paintSettings.json";
+    public static string rl { private get; set; }
+    private static string SettingsFilePath => rl + "/paintSettings.json";
     
     public List<string> OwnedPaints;
 
     public Settings() {
+        if (!File.Exists(SettingsFilePath)) {
+            OwnedPaints = new List<string>();
+            return;
+        }
         using (StreamReader r = new StreamReader(SettingsFilePath)) {
             OwnedPaints = JsonSerializer.Deserialize<List<string>>(r.ReadToEnd())!;
         }

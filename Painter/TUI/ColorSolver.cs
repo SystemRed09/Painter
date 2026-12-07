@@ -8,7 +8,7 @@ using Terminal.Gui.Views;
 using Color = Terminal.Gui.Drawing.Color;
 namespace Painter.TUI;
 
-public class ColorSolver : Window {
+public class ColorSolver : WindowWidget {
     private RemoveColorSolverAtIndex removeWindow;
     private int _myIndex;
     public int myIndex {
@@ -52,7 +52,7 @@ public class ColorSolver : Window {
         return c;
     }
 
-    private void _initComponents() {
+    protected override void _initComponents() {
         _title = new Label() {
             Y = Pos.Absolute(0), X = Pos.Center(),
             Width = Dim.Absolute(9), Height = Dim.Absolute(2), Text = $"Solver {myIndex + 1}"
@@ -156,9 +156,9 @@ public class ColorSolver : Window {
     }
 
     public ColorSolver(RemoveColorSolverAtIndex rm, int ind): base() {
+        Border.LineStyle = LineStyle.Single;
         removeWindow = rm;
         myIndex = ind;
-        _initComponents();
         X = Pos.Absolute(0);
         Width = Dim.Absolute(30);
     }
