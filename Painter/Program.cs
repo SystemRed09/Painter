@@ -1,5 +1,7 @@
-﻿using Painter.PaintSolver;
+﻿using System.Text.Json;
+using Painter.PaintSolver;
 using Painter.Persistance;
+using Painter.Shared;
 using Painter.TUI;
 
 namespace Painter;
@@ -14,8 +16,6 @@ class Program {
         Settings.rl = args[0];
         PaintsDb.rl = args[0];
         
-        Settings s = new Settings();
-        PreviousSession.Load();
-        new PainterApp(s);
+        new PainterApp();
     }
 }

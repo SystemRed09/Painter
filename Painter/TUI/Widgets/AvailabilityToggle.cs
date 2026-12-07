@@ -6,12 +6,15 @@ using Terminal.Gui.Views;
 namespace Painter.TUI;
 
 public class AvailabilityToggle : WindowWidget {
+    TriggeredByToggle _triggeredByToggle;
+    
     private bool _v;
     public bool Value {
         get => _v;
         set {
             _v = value;
             _checkbox!.Text = SVal;
+            Border.LineStyle = _v ? LineStyle.Heavy : LineStyle.Dotted;
         }
     }
 
@@ -41,12 +44,16 @@ public class AvailabilityToggle : WindowWidget {
     private void _checkboxClicked(object?  sender, EventArgs e) {
         Value = !Value;
         _checkbox!.Text = SVal;
+        
+        _triggeredByToggle(Text, Value);
     }
 
-    public AvailabilityToggle() : base() {
+    public AvailabilityToggle(TriggeredByToggle observer) : base() {
         Border.LineStyle = LineStyle.Dotted;
         Margin.Thickness = new Thickness(0, 0, 0, 0);
         Width = Dim.Absolute(25);
         Height = Dim.Absolute(3);
+        
+        _triggeredByToggle = observer;
     }
 }

@@ -164,10 +164,11 @@ public class ColorSolver : WindowWidget {
     }
 
     public void SetParams(StoredColor parms) {
-        Picker.SelectedColor = new Color((int)parms.Target.X, (int)parms.Target.Y, (int)parms.Target.Z);
+        Picker.SelectedColor = new Color((int)parms.X, (int)parms.Y, (int)parms.Z);
         _stepSelector.Value = parms.Steps;
         _subStepSelector.Value = parms.SubSteps;
-        _accuracySelector.Value = (int)parms.Accuracy;
+        _accuracySelector.Value = (int)(parms.Accuracy * 100);
+        ColorPreview.Image = _generateColorPreview((Color)Picker.Value!);
     }
 
     public void SolvePanel() {
@@ -178,8 +179,11 @@ public class ColorSolver : WindowWidget {
             Accuracy = (double)_accuracySelector.Value / 100
         }.Solve();
 
+        Vector3 t = Vector3.FromHex(ColorValue);
         StoredColor = new StoredColor() {
-            Target = Vector3.FromHex(ColorValue),
+            X = t.X,
+            Y = t.Y,
+            Z = t.Z,
             Steps = _stepSelector.Value,
             SubSteps = _subStepSelector.Value,
             Accuracy = (double)_accuracySelector.Value / 100

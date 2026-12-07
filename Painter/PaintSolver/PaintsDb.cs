@@ -18,7 +18,7 @@ public static class PaintsDb {
     
     public static void Save(Dictionary<string, int> paints) {
         using (StreamWriter s = new StreamWriter(PaintsFilePath)) {
-            s.Write(JsonSerializer.Serialize(paints));
+            s.Write(JsonSerializer.Serialize(paints, new  JsonSerializerOptions {WriteIndented = true}));
         }
     }
     
