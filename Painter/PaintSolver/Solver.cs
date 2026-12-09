@@ -1,10 +1,5 @@
 namespace Painter.PaintSolver;
 
-public struct Step {
-    public string Name;
-    public double Percentage;
-}
-
 public class Solver {
     public Vector3 Target { get; init; }
     public int Steps { get; init; } = 0;
